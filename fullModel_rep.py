@@ -64,8 +64,6 @@ emis_ppm_worst = dt*emis_worst/7.76
 
 #set up arrays to track data from multiple simulations
 repetitions=10   #number of simulations to run
-r_end = np.zeros(repetitions)
-CM_max = np.zeros(repetitions)
 
 #run simulation
 for rep in range(repetitions):
@@ -84,8 +82,6 @@ for rep in range(repetitions):
             r = r_new
             r_new = r_temp
         r_track[t] = r
-        if r==1: 
-            break 
         #get emissions amount in ppm and add to previous CO2 concentration to get current CO2 concentration to plug into climate model
         emis_ppm_actual[t] = r*emis_ppm_best[t] + (1-r)*emis_ppm_worst[t]
         conc[t] = conc[t-1] + emis_ppm_actual[t]    
@@ -100,10 +96,8 @@ for rep in range(repetitions):
         EE[t] = rnd.poisson(lam)                 #number of extreme events in the timestep
         CM[t] = CM[0] + mu*sum(EE[i]*np.exp(-delta*(t-i)) for i in range(t+1))  #updated committed minority size   
     #save data, each new row is a new simulation
-    r_end[rep] = r   
-    CM_max[rep] = np.max(CM[0:t])
-    #pd.DataFrame(T).T.to_csv(r'/FILE_DIRECTORY/data_temp.csv', index=False, header=False, mode='a')    #temperature
-    #pd.DataFrame(r_track).T.to_csv(r'/FILE_DIRECTORY/data_r.csv', index=False, header=False, mode='a') #speaking rate of opinion A over time
-    #pd.DataFrame(CM).T.to_csv(r'/FILE_DIRECTORY/data_CM.csv', index=False, header=False, mode='a')     #committed minority proportion (drives speaking rate of A)
-    #pd.DataFrame(EE).T.to_csv(r'/FILE_DIRECTORY/data_EE.csv', index=False, header=False, mode='a')     #extreme event occurance
+    pd.DataFrame(T).T.to_csv(r'/FILE_DIRECTORY/data_temp.csv', index=False, header=False, mode='a')    #temperature
+    pd.DataFrame(r_track).T.to_csv(r'/FILE_DIRECTORY/data_r.csv', index=False, header=False, mode='a') #speaking rate of opinion A over time
+    pd.DataFrame(CM).T.to_csv(r'/FILE_DIRECTORY/data_CM.csv', index=False, header=False, mode='a')     #committed minority proportion (drives speaking rate of A)
+    pd.DataFrame(EE).T.to_csv(r'/FILE_DIRECTORY/data_EE.csv', index=False, header=False, mode='a')     #extreme event occurance
         
